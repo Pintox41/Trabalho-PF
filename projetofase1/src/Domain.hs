@@ -10,18 +10,19 @@ adicionarJogo j (x:xs)
   | otherwise            = x : adicionarJogo j xs
 
 
-removerJogo :: Int -> Biblioteca -> Biblioteca
-removerJogo _ [] = []
-removerJogo idAlvo (x:xs)
-  | idJogo x == idAlvo = xs
-  | otherwise          = x : removerJogo idAlvo xs
+removerJogo :: Int -> Biblioteca -> Either String Biblioteca
+removerJogo idAlvo bib =
+  case procurarJogo idAlvo bib of
+    Nothing -> Left ("Nao existe nenhum jogo com o ID " ++ show idAlvo)
+    Just _  -> Right (filter ((/= idAlvo) . idJogo) bib)
 
 
-procurarJogo :: Int -> Biblioteca -> [Jogo]
-procurarJogo _ [] = []
-procurarJogo idAlvo (x:xs)
-  | idJogo x == idAlvo = [x]
-  | otherwise          = procurarJogo idAlvo xs
+
+procurarJogo :: Int -> Biblioteca -> Maybe Jogo
+procurarJogo idAlvo bib =
+  case filter ((== idAlvo) . idJogo) bib of
+    []    -> Nothing
+    (j:_) -> Just j
 
 
 filtrarPorPlataforma :: String -> Biblioteca -> Biblioteca
@@ -32,14 +33,12 @@ filtrarPorPlataforma platAlvo (x:xs)
 
 
 filtrarPorEstado :: Estado -> Biblioteca -> Biblioteca
-filtrarPorEstado _ [] = []
-filtrarPorEstado estAlvo (x:xs)
-  | estado x == estAlvo = x : filtrarPorEstado estAlvo xs
-  | otherwise           = filtrarPorEstado estAlvo xs
+filtrarPorEstado estAlvo = filter ((== estAlvo) . estado)
+
 
 totalHoras :: Biblioteca -> Int
-totalHoras []     = 0
-totalHoras (x:xs) = horas x + totalHoras xs
+totalHoras = foldr (\j acc -> horas j + acc) 0
+
 
 
 contarPorEstado :: Estado -> Biblioteca -> Int
@@ -47,3 +46,25 @@ contarPorEstado _ [] = 0
 contarPorEstado estAlvo (x:xs)
   | estado x == estAlvo = 1 + contarPorEstado estAlvo xs
   | otherwise           = contarPorEstado estAlvo xs
+
+
+quantidadeJogos :: Biblioteca -> Int
+quantidadeJogos = foldr (\_ acc -> acc + 1) 0
+
+
+jogoMaisJogado :: Biblioteca -> Maybe Jogo
+jogoMaisJogado []     = Nothing
+jogoMaisJogado (x:xs) = Just (foldr maisHoras x xs)
+  where
+    maisHoras a b
+      | horas a >= horas b = a
+      | otherwise          = b
+
+
+titulosDosJogos :: Biblioteca -> [String]
+titulosDosJogos bib = map titulo bib
+
+
+
+jogosComMaisHorasQue :: Int -> Biblioteca -> Biblioteca
+jogosComMaisHorasQue minimo bib = filter ((> minimo) . horas) bib

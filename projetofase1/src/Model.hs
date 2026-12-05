@@ -1,7 +1,7 @@
 module Model where
 
 data Estado = Pendente | AJogar | Concluido | Abandonado
-  deriving (Show, Eq)
+  deriving (Show, Read, Eq)
 
 data Jogo = Jogo
   { idJogo     :: Int
@@ -9,7 +9,7 @@ data Jogo = Jogo
   , plataforma :: String   
   , horas      :: Int
   , estado     :: Estado   
-  } deriving (Show, Eq)
+  } deriving (Show, Read, Eq)
 
 
 type Biblioteca = [Jogo]
