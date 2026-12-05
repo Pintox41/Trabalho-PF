@@ -17,8 +17,8 @@ main =
 
 executar :: Biblioteca -> IO ()
 executar bib =
-    putStrLn "\n---- Comandos ---- \n--ver\n--adicionar\n--remover\n--filtrarestado\n--filtrarplataforma\n--totalhoras\n--sair" >>
-    putStr "Opcao > " >>
+    putStrLn "\n---- Comandos ----\nver\nadicionar\nremover\nprocurar\nfiltrarestado\nfiltrarplataforma\nmaishoras\ntitulos\ntotalhoras\nquantidade\nmaisjogado\nsair" >>
+    putStrLn "Opcao:" >>
     getLine >>= \comando ->
     case comando of
         "sair" ->
@@ -31,7 +31,7 @@ executar bib =
 
         "adicionar" ->
             putStrLn "ID do jogo:" >>
-            readLn >>= \idJogo ->
+            readLn >>= \novoId ->
             putStrLn "Titulo do jogo:" >>
             getLine >>= \tit ->
             putStrLn "Plataforma (ex: PC, PlayStation, Switch):" >>
@@ -46,8 +46,7 @@ executar bib =
                         "3" -> Concluido
                         "4" -> Abandonado
                         _   -> Pendente
-                novoJogo = Jogo idJogo tit plat hrs est
-                novaBib  = adicionarJogo novoJogo bib
+                novaBib = adicionarJogo (Jogo novoId tit plat hrs est) bib
             in putStrLn "Jogo adicionado com sucesso!" >>
                print novaBib >>
                executar novaBib
@@ -55,10 +54,25 @@ executar bib =
         "remover" ->
             putStrLn "ID do jogo a remover:" >>
             readLn >>= \idRemover ->
-            let novaBib = removerJogo idRemover bib
-            in putStrLn "Jogo removido com sucesso!" >>
-               print novaBib >>
-               executar novaBib
+            case removerJogo idRemover bib of
+                Left erro ->
+                    putStrLn erro >>
+                    executar bib
+                Right novaBib ->
+                    putStrLn "Jogo removido com sucesso!" >>
+                    print novaBib >>
+                    executar novaBib
+
+        "procurar" ->
+            putStrLn "ID do jogo a procurar:" >>
+            readLn >>= \idProcurar ->
+            case procurarJogo idProcurar bib of
+                Nothing ->
+                    putStrLn "Nao existe nenhum jogo com esse ID." >>
+                    executar bib
+                Just jogo ->
+                    print jogo >>
+                    executar bib
 
         "filtrarestado" ->
             putStrLn "Escolhe o estado (1: Pendente, 2: AJogar, 3: Concluido, 4: Abandonado):" >>
@@ -69,23 +83,44 @@ executar bib =
                         "3" -> Concluido
                         "4" -> Abandonado
                         _   -> Pendente
-                resultado = filtrarPorEstado est bib
             in putStrLn "\n--- Jogos Filtrados ---" >>
-               print resultado >>
+               print (filtrarPorEstado est bib) >>
+               putStrLn ("Total: " ++ show (contarPorEstado est bib) ++ " jogos") >>
                executar bib
 
         "filtrarplataforma" ->
             putStrLn "Escreve a plataforma pretendida (ex: PC):" >>
             getLine >>= \plat ->
-            let resultado = filtrarPorPlataforma plat bib
-            in putStrLn "\n--- Jogos na Plataforma ---" >>
-               print resultado >>
-               executar bib
+            putStrLn "\n--- Jogos na Plataforma ---" >>
+            print (filtrarPorPlataforma plat bib) >>
+            executar bib
+
+        "maishoras" ->
+            putStrLn "Mostrar jogos com mais de quantas horas?" >>
+            readLn >>= \minimo ->
+            print (titulosDosJogos (jogosComMaisHorasQue minimo bib)) >>
+            executar bib
+
+        "titulos" ->
+            print (titulosDosJogos bib) >>
+            executar bib
 
         "totalhoras" ->
-            let horas = totalHoras bib
-            in putStrLn ("\nTotal de horas acumuladas: " ++ show horas ++ " horas") >>
-               executar bib
+            putStrLn ("\nTotal de horas acumuladas: " ++ show (totalHoras bib) ++ " horas") >>
+            executar bib
+
+        "quantidade" ->
+            putStrLn ("A biblioteca tem " ++ show (quantidadeJogos bib) ++ " jogos.") >>
+            executar bib
+
+        "maisjogado" ->
+            case jogoMaisJogado bib of
+                Nothing ->
+                    putStrLn "A biblioteca esta vazia." >>
+                    executar bib
+                Just jogo ->
+                    putStrLn ("Jogo mais jogado: " ++ titulo jogo ++ " (" ++ show (horas jogo) ++ " horas)") >>
+                    executar bib
 
         _ ->
             putStrLn "Comando nao reconhecido. Tenta novamente." >>
