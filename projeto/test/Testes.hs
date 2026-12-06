@@ -94,7 +94,6 @@ testeListaVazia =
   titulosDosJogos [] == []
 
 
--- Situacoes de erro
 
 testeRemoverInexistente :: Bool
 testeRemoverInexistente =
